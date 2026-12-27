@@ -115,7 +115,7 @@ class AuthenticationTestSuite(unittest.TestCase):
         self.register()
         with app_module.app.app_context():
             app_module.save_scan_history(
-                app_module.session.get("user_id") if False else 1,
+                1,
                 {
                     "url": "https://example.com",
                     "prediction": "Legitimate",
@@ -161,3 +161,26 @@ class AuthenticationTestSuite(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_users_cannot_read_each_others_history(self):
+        self.register(username="alice", email="alice@example.com")
+        with app_module.app.app_context():
+            app_module.save_scan_history(1, {
+                "url": "https://alice.example",
+                "prediction": "Legitimate",
+                "risk_level": "Low Risk",
+                "confidence": 99.0,
+            })
+
+        second_client = app_module.app.test_client()
+        with second_client.session_transaction() as session:
+            session["_csrf_token"] = "bob-csrf"
+        response = second_client.post("/register", data={
+            "csrf_token": "bob-csrf",
+            "username": "bob",
+            "email": "bob@example.com",
+            "password": "another-correct-horse",
+            "confirm_password": "another-correct-horse",
+        })
+        self.assertIn(response.status_code, (302, 303))
+        self.assertEqual(second_client.get("/api/history").get_json()["history"], [])
