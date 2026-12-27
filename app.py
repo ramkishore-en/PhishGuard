@@ -306,6 +306,8 @@ def api_history():
 def predict():
     data = request.get_json(silent=True) or request.form
     url = (data or {}).get("url", "")
+    if session.get("user_id"):
+        require_csrf()
     if not url or not str(url).strip():
         return jsonify({"error": "URL is required."}), 400
     result = classify_url(str(url).strip())
@@ -323,6 +325,8 @@ def api_predict():
 
 @app.route("/batch_predict", methods=["POST"])
 def batch_predict():
+    if session.get("user_id"):
+        require_csrf()
     data = request.get_json(silent=True) or {}
     urls = data.get("urls", [])
     if not isinstance(urls, list):
