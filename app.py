@@ -12,7 +12,7 @@ if str(BASE_DIR) not in sys.path:
 
 import joblib
 import pandas as pd
-from flask import (
+APP_ENV = os.environ.get("APP_ENV", os.environ.get("FLASK_ENV", "development")).lower()\n\nfrom flask import (
     Flask, abort, flash, g, jsonify, redirect, render_template, request,
     session, url_for
 )
@@ -27,12 +27,12 @@ app.config.update(
     DATABASE=os.environ.get("PHISHGUARD_DATABASE") or str(Path(app.instance_path) / "phishguard.sqlite3"),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0").lower() in {"1", "true", "yes"},
+    SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "1" if APP_ENV == "production" else "0").lower() in {"1", "true", "yes"},
     PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 7,
     MAX_CONTENT_LENGTH=1024 * 1024,
 )
 
-MODEL_PATH = BASE_DIR / "models" / "phishing_rf.joblib"
+if APP_ENV == "production" and not os.environ.get("SECRET_KEY"):\n    raise RuntimeError("Set a persistent SECRET_KEY environment variable before production deployment.")\n\nMODEL_PATH = BASE_DIR / "models" / "phishing_rf.joblib"
 FEATURE_COLUMNS_PATH = BASE_DIR / "models" / "feature_columns.pkl"
 
 if not MODEL_PATH.exists() or not FEATURE_COLUMNS_PATH.exists():
