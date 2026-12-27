@@ -467,3 +467,32 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 }
+
+
+// Restore authenticated scan history from the server after a page reload.
+async function loadAccountHistory() {
+    try {
+        const meResponse = await fetch('/api/me');
+        const me = await meResponse.json();
+        const accountLink = document.querySelector('a[href="/account"]');
+        if (accountLink && me.authenticated) {
+            accountLink.textContent = 'Account: ' + me.username;
+        }
+        if (!me.authenticated) return;
+
+        const historyResponse = await fetch('/api/history');
+        if (!historyResponse.ok) return;
+        const data = await historyResponse.json();
+        sessionScans = (data.history || []).map(item => ({
+            time: new Date(item.created_at.replace(' ', 'T') + 'Z').toLocaleString(),
+            url: item.url,
+            prediction: item.prediction,
+            confidence: item.confidence
+        }));
+        if (sessionCountEl) sessionCountEl.textContent = sessionScans.length;
+        renderHistoryTable(historySearch ? historySearch.value.trim() : '');
+    } catch (error) {
+        console.warn('Could not restore account scan history:', error);
+    }
+}
+loadAccountHistory();
