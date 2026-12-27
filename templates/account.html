@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account | PhishGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .account-wrap{max-width:900px;margin:3rem auto;padding:0 1rem}
+    .account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
+    .account-card{padding:1.5rem;border:1px solid var(--border-color, #ddd);border-radius:16px;background:var(--card-bg, #fff)}
+    .account-card h2{margin-top:0}.account-card label{display:block;margin:.8rem 0 .35rem}
+    .account-card input{width:100%;box-sizing:border-box;padding:.8rem;border:1px solid #aaa;border-radius:8px}
+    .account-card button{margin-top:1rem;width:100%;padding:.85rem;border:0;border-radius:8px;cursor:pointer}
+    .account-message{padding:.8rem 1rem;border-radius:8px;margin-bottom:1rem}
+    .account-message.error{background:#fee2e2;color:#991b1b}.account-message.success{background:#dcfce7;color:#166534}
+    .account-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+    .account-top a{color:inherit}
+  </style>
+</head>
+<body>
+  <main class="account-wrap">
+    <div class="account-top">
+      <h1>🛡️ PhishGuard Account</h1>
+      <a href="{{ url_for('home') }}">← Back to scanner</a>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="account-message {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if current_user %}
+      <section class="account-card">
+        <h2>Welcome, {{ current_user.username|e }}</h2>
+        <p>Signed in as {{ current_user.email|e }}.</p>
+        <p>Your scans are saved to your account and are private to your login.</p>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Log out</button>
+        </form>
+      </section>
+    {% else %}
+      <div class="account-grid">
+        <section class="account-card">
+          <h2>Sign in</h2>
+          <form method="post" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="identity">Username or email</label>
+            <input id="identity" name="identity" autocomplete="username" required maxlength="254">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+            <button type="submit">Log in</button>
+          </form>
+        </section>
+        <section class="account-card">
+          <h2>Create account</h2>
+          <form method="post" action="{{ url_for('register') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]+" required>
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" autocomplete="email" maxlength="254" required>
+            <label for="register-password">Password (at least 12 characters)</label>
+            <input id="register-password" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+            <label for="confirm-password">Confirm password</label>
+            <input id="confirm-password" type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="256" required>
+            <button type="submit">Create account</button>
+          </form>
+        </section>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>
