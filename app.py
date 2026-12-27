@@ -12,7 +12,9 @@ if str(BASE_DIR) not in sys.path:
 
 import joblib
 import pandas as pd
-APP_ENV = os.environ.get("APP_ENV", os.environ.get("FLASK_ENV", "development")).lower()\n\nfrom flask import (
+APP_ENV = os.environ.get("APP_ENV", os.environ.get("FLASK_ENV", "development")).lower()
+
+from flask import (
     Flask, abort, flash, g, jsonify, redirect, render_template, request,
     session, url_for
 )
@@ -32,7 +34,10 @@ app.config.update(
     MAX_CONTENT_LENGTH=1024 * 1024,
 )
 
-if APP_ENV == "production" and not os.environ.get("SECRET_KEY"):\n    raise RuntimeError("Set a persistent SECRET_KEY environment variable before production deployment.")\n\nMODEL_PATH = BASE_DIR / "models" / "phishing_rf.joblib"
+if APP_ENV == "production" and not os.environ.get("SECRET_KEY"):
+    raise RuntimeError("Set a persistent SECRET_KEY environment variable before production deployment.")
+
+MODEL_PATH = BASE_DIR / "models" / "phishing_rf.joblib"
 FEATURE_COLUMNS_PATH = BASE_DIR / "models" / "feature_columns.pkl"
 
 if not MODEL_PATH.exists() or not FEATURE_COLUMNS_PATH.exists():
