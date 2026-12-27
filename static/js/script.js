@@ -222,7 +222,7 @@ async function predictUrl(url) {
     try {
         const response = await fetch('/predict', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
             body: JSON.stringify({ url: cleanUrl }),
         });
 
@@ -306,7 +306,7 @@ if (batchScanBtn) {
         try {
             const res = await fetch('/batch_predict', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
                 body: JSON.stringify({ urls }),
             });
             const data = await res.json();
@@ -436,7 +436,20 @@ if (historySearch) {
 
 const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 if (clearHistoryBtn) {
-    clearHistoryBtn.addEventListener('click', () => {
+    clearHistoryBtn.addEventListener('click', async () => {
+        const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        try {
+            const response = await fetch('/api/history', {
+                method: 'DELETE',
+                headers: { 'X-CSRF-Token': token }
+            });
+            if (!response.ok && response.status !== 401) {
+                throw new Error('Could not clear saved scan history.');
+            }
+        } catch (error) {
+            if (statusText) statusText.textContent = error.message;
+            return;
+        }
         sessionScans = [];
         if (sessionCountEl) sessionCountEl.textContent = '0';
         renderHistoryTable();
