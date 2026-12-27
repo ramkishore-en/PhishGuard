@@ -1,5 +1,6 @@
 # 🛡️ PhishGuard AI — Advanced Phishing URL Detection & Threat Intelligence
 
+[![CI](https://github.com/ramkishore-en/PhishGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/ramkishore-en/PhishGuard/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.13-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.1-black.svg?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.6-orange.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
@@ -91,8 +92,8 @@ All generated plots are embedded directly in the web UI under the **"AI Model An
 
 ```powershell
 # 1. Clone repository
-git clone https://github.com/ramkishore-en/PhishGuard-ai.git
-cd PhishGuard-ai
+git clone https://github.com/ramkishore-en/PhishGuard.git
+cd PhishGuard
 
 # 2. Set up virtual environment
 python -m venv .venv
@@ -115,4 +116,4 @@ Then open `http://127.0.0.1:5000` in your browser.
 ```powershell
 python -m unittest discover -s tests
 ```
-*(All 11 unit and integration tests pass with 0 errors and 0 warnings).*
+Run the test suite locally before opening a pull request. The GitHub Actions workflow runs the same test command on pushes and pull requests.
