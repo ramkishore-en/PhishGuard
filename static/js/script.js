@@ -222,7 +222,7 @@ async function predictUrl(url) {
     try {
         const response = await fetch('/predict', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
             body: JSON.stringify({ url: cleanUrl }),
         });
 
@@ -306,7 +306,7 @@ if (batchScanBtn) {
         try {
             const res = await fetch('/batch_predict', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
                 body: JSON.stringify({ urls }),
             });
             const data = await res.json();
@@ -436,7 +436,20 @@ if (historySearch) {
 
 const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 if (clearHistoryBtn) {
-    clearHistoryBtn.addEventListener('click', () => {
+    clearHistoryBtn.addEventListener('click', async () => {
+        const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        try {
+            const response = await fetch('/api/history', {
+                method: 'DELETE',
+                headers: { 'X-CSRF-Token': token }
+            });
+            if (!response.ok && response.status !== 401) {
+                throw new Error('Could not clear saved scan history.');
+            }
+        } catch (error) {
+            if (statusText) statusText.textContent = error.message;
+            return;
+        }
         sessionScans = [];
         if (sessionCountEl) sessionCountEl.textContent = '0';
         renderHistoryTable();
@@ -467,3 +480,32 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 }
+
+
+// Restore authenticated scan history from the server after a page reload.
+async function loadAccountHistory() {
+    try {
+        const meResponse = await fetch('/api/me');
+        const me = await meResponse.json();
+        const accountLink = document.querySelector('a[href="/account"]');
+        if (accountLink && me.authenticated) {
+            accountLink.textContent = 'Account: ' + me.username;
+        }
+        if (!me.authenticated) return;
+
+        const historyResponse = await fetch('/api/history');
+        if (!historyResponse.ok) return;
+        const data = await historyResponse.json();
+        sessionScans = (data.history || []).map(item => ({
+            time: new Date(item.created_at.replace(' ', 'T') + 'Z').toLocaleString(),
+            url: item.url,
+            prediction: item.prediction,
+            confidence: item.confidence
+        }));
+        if (sessionCountEl) sessionCountEl.textContent = sessionScans.length;
+        renderHistoryTable(historySearch ? historySearch.value.trim() : '');
+    } catch (error) {
+        console.warn('Could not restore account scan history:', error);
+    }
+}
+loadAccountHistory();
