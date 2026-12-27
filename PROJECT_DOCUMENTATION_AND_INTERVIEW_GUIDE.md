@@ -1,7 +1,7 @@
 # 🛡️ PhishGuard AI — Complete Project Documentation & Interview Defense Guide
 
 **Platform:** Advanced Phishing URL Detection & Real-Time Threat Intelligence  
-**Repository:** [https://github.com/ramkishore-en/PhishGuard-ai](https://github.com/ramkishore-en/PhishGuard-ai)  
+**Repository:** [https://github.com/ramkishore-en/PhishGuard](https://github.com/ramkishore-en/PhishGuard)  
 **Core Technologies:** Python 3.13, Scikit-Learn 1.6, Flask 3.1, URLhaus Threat Intel API, HTML5/CSS3/JS  
 **Evaluation Benchmark:** 97.59% Accuracy, 95.24% Precision, 100% Recall, 0.9949 ROC AUC (PhiUSIIL Callset)
 

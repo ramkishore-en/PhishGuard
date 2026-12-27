@@ -144,4 +144,6 @@ def batch_predict():
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
+    # Debug mode is opt-in; never expose the interactive debugger by default.
+    debug = os.environ.get('FLASK_DEBUG', '0').strip().lower() in {'1', 'true', 'yes'}
+    app.run(debug=debug, host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
